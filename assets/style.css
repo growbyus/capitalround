@@ -296,7 +296,33 @@ img { max-width: 100%; height: auto; }
 }
 .wa-float:hover { background: var(--wa-dark); }
 .wa-float svg { width: 24px; height: 24px; }
-@media (max-width: 599px) {
-  .wa-float { width: 56px; padding: 0; justify-content: center; }
-  .wa-float span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Form slides: one question at a time */
+.step { outline: none; }
+.step:not([hidden]) { animation: step-in .25s ease-out; }
+@keyframes step-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.formcard .q { display: block; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.25; margin: 0 0 14px; padding: 0; }
+.chips.stack { flex-direction: column; }
+.chips.stack label { width: 100%; }
+.chips.stack span { width: 100%; min-height: 54px; padding: 12px 18px; font-size: 17px; }
+.chips.nums { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.chips.nums span { width: 100%; justify-content: center; min-height: 54px; font-size: 17px; }
+.step > .f-back { margin-top: 4px; padding-left: 0; }
+.f-actions .f-back { padding-left: 0; }
+
+/* Phones: WhatsApp and Call pinned to the bottom of every page */
+.btn-call { background: var(--navy); color: #fff; }
+.btn-call:hover { background: #2A3550; }
+.mbar { display: none; }
+@media (max-width: 759px) {
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .wa-float { display: none; }
+  .mbar {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(28, 37, 57, .10);
+  }
+  .mbar .btn { min-height: 52px; font-size: 16px; }
 }
+@media (max-width: 759px) { .top-cta { display: none; } }

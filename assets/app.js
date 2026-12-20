@@ -114,12 +114,20 @@
     if (!started) { started = true; track('lead_form_start', null, { lead_page: form.dataset.page }); }
   });
 
+  var total = steps.length;
+  var current = 1;
+  var formCard = document.getElementById('form');
+
   function showStep(n) {
-    steps.forEach(function (s) { s.hidden = s.getAttribute('data-step') !== String(n); });
-    progress.textContent = 'Step ' + n + ' of 2';
-    bar.style.width = n === 1 ? '50%' : '100%';
-    var first = form.querySelector('.step[data-step="' + n + '"] input:not([type=hidden]), .step[data-step="' + n + '"] select');
-    if (n === 2 && first) first.focus();
+    current = n;
+    steps.forEach(function (st) { st.hidden = st.getAttribute('data-step') !== String(n); });
+    progress.textContent = 'Step ' + n + ' of ' + total;
+    bar.style.width = Math.round(n / total * 100) + '%';
+    var step = form.querySelector('.step[data-step="' + n + '"]');
+    if (step) step.focus({ preventScroll: true });
+    if (formCard && formCard.getBoundingClientRect().top < 0) {
+      formCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
   }
 
   function setError(name, msg) {
@@ -133,19 +141,20 @@
     return el ? (el.value || '').trim() : '';
   }
 
-  function checkStep1() {
-    var ok = true;
-    if (!val('setup_type')) { setError('setup_type', 'Choose where you want to set up.'); ok = false; } else setError('setup_type', '');
-    if (!val('visas')) { setError('visas', 'Choose how many residence visas you need.'); ok = false; } else setError('visas', '');
-    return ok;
+  function checkChoice(name, msg) {
+    if (!val(name)) { setError(name, msg); return false; }
+    setError(name, '');
+    return true;
   }
+  var MSG = { setup_type: 'Choose where you want to set up.', visas: 'Choose how many residence visas you need.' };
+
   function phoneFull() {
     var code = val('phone_code');
     var local = val('phone_local').replace(/[^\d+]/g, '');
     if (code === 'other') return local.indexOf('+') === 0 ? local : '+' + local;
     return code + local.replace(/^0+/, '');
   }
-  function checkStep2() {
+  function checkDetails() {
     var ok = true;
     if (val('full_name').length < 2) { setError('full_name', 'Enter your name.'); ok = false; } else setError('full_name', '');
     var digits = val('phone_local').replace(/\D/g, '');
@@ -159,15 +168,34 @@
     return ok;
   }
 
-  form.querySelector('.f-next').addEventListener('click', function () {
-    if (checkStep1()) { showStep(2); track('lead_form_step2', null, { lead_page: form.dataset.page }); }
+  // One question per slide: a tap on an answer moves to the next slide.
+  var lastPointer = 0;
+  form.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.chips')) lastPointer = Date.now();
   });
-  form.querySelector('.f-back').addEventListener('click', function () { showStep(1); });
+  function advanceFrom(radio) {
+    setError(radio.name, '');
+    var n = Number(radio.closest('.step').getAttribute('data-step'));
+    track('lead_form_step', null, { step: n + 1, lead_page: form.dataset.page });
+    setTimeout(function () { showStep(n + 1); }, 220);
+  }
+  form.querySelectorAll('.step[data-auto] input[type=radio]').forEach(function (r) {
+    r.addEventListener('click', function () {
+      if (Date.now() - lastPointer < 1500) advanceFrom(r);
+    });
+    r.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); r.checked = true; advanceFrom(r); }
+    });
+  });
+  form.querySelectorAll('.f-back').forEach(function (b) {
+    b.addEventListener('click', function () { showStep(Math.max(1, current - 1)); });
+  });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!checkStep1()) { showStep(1); return; }
-    if (!checkStep2()) return;
+    if (!checkChoice('setup_type', MSG.setup_type)) { showStep(1); return; }
+    if (!checkChoice('visas', MSG.visas)) { showStep(2); return; }
+    if (!checkDetails()) return;
 
     var full = val('full_name').replace(/\s+/g, ' ');
     var parts = full.split(' ');

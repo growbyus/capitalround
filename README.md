@@ -106,7 +106,8 @@ All within limits (25 / 35 / 35 characters). The wording avoids licence, visa an
 ## 6. Landing page experience: what is built in
 
 - Keyword in the title, H1 and copy of each page (company formation, free zone, mainland, costs).
-- Mobile first: about 97% of the clicks so far are on phones. The form sits in the first screen, and a floating WhatsApp button stays at the bottom right of every page.
+- Mobile first: about 97% of the clicks so far are on phones. On phones, WhatsApp and Call buttons stay pinned to the bottom of every page. On desktop, a floating WhatsApp button sits at the bottom right.
+- Form: one question per slide. Where to set up, then visas (each tap moves to the next slide), then name and WhatsApp.
 - Light: no images except the logo, one font, about 40 KB of code per page.
 - Transparency: address, phone, hours, privacy policy, a "private consultancy, not a government authority" line under every form and in the footer, and links to official sources (UAE Government portal, Dubai DET).
 - Short, clean pages: free zone vs mainland comparison, the written plan, four-step process, cost breakdown and short FAQs. No long blocks of text.
