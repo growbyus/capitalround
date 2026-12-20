@@ -66,6 +66,25 @@
     else if (href.indexOf('tel:') === 0) track('phone_click', 'call', { link_location: a.dataset.loc || '' });
   });
 
+  /* ---------- Hamburger menu ---------- */
+  var menuBtn = document.querySelector('.menu-btn');
+  var menu = document.getElementById('site-menu');
+  if (menuBtn && menu) {
+    var setMenu = function (open) {
+      menu.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    menuBtn.addEventListener('click', function () { setMenu(menu.hidden); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!menu.hidden && !e.target.closest('.top')) setMenu(false);
+    });
+  }
+
   /* ---------- Optional prices and reviews ---------- */
   document.querySelectorAll('[data-price]').forEach(function (el) {
     var v = CR.prices[el.getAttribute('data-price')];
@@ -124,7 +143,12 @@
     progress.textContent = 'Step ' + n + ' of ' + total;
     bar.style.width = Math.round(n / total * 100) + '%';
     var step = form.querySelector('.step[data-step="' + n + '"]');
-    if (step) step.focus({ preventScroll: true });
+    if (step) {
+      step.classList.remove('is-entering');
+      void step.offsetWidth;
+      step.classList.add('is-entering');
+      step.focus({ preventScroll: true });
+    }
     if (formCard && formCard.getBoundingClientRect().top < 0) {
       formCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
