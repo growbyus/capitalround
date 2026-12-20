@@ -92,16 +92,6 @@
   /* ---------- Footer year ---------- */
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-  /* ---------- Hide the mobile contact bar while the form is on screen ---------- */
-  var mbar = document.querySelector('.mbar');
-  var formCard = document.getElementById('form');
-  if (mbar && formCard && 'IntersectionObserver' in window) {
-    var barObserver = new IntersectionObserver(function (entries) {
-      mbar.classList.toggle('is-hidden', entries[0].isIntersecting);
-    }, { threshold: 0.2 });
-    barObserver.observe(formCard);
-  }
-
   /* ---------- Lead form ---------- */
   var form = document.getElementById('lead-form');
   if (!form) return;

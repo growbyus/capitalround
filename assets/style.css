@@ -138,10 +138,6 @@ img { max-width: 100%; height: auto; }
 .f-alt { font-size: 14px; color: var(--muted); margin: 14px 0 0; text-align: center; }
 .f-alt a { color: var(--wa); font-weight: 600; }
 
-/* Disclosure strip */
-.disclose { background: var(--mist); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); padding: 14px 0; }
-.disclose p { margin: 0; max-width: none; }
-
 /* Sections */
 .band { padding: 56px 0; }
 .band.alt { background: var(--mist); }
@@ -158,12 +154,9 @@ img { max-width: 100%; height: auto; }
 .cmp-after { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 22px; }
 .cmp-after p { margin: 0; color: var(--ink); font-weight: 500; }
 @media (max-width: 700px) {
-  .cmp thead { display: none; }
-  .cmp, .cmp tbody, .cmp tr { display: block; }
-  .cmp tr { padding: 14px 16px; border-bottom: 1px solid var(--line); }
-  .cmp tbody th, .cmp td { display: block; width: auto; padding: 4px 0; border: 0; }
-  .cmp tbody th { font-size: 17px; padding-bottom: 8px; }
-  .cmp td::before { content: attr(data-l); display: block; font-size: 13px; font-weight: 700; color: var(--red-dark); }
+  .cmp th, .cmp td { padding: 12px 10px; font-size: 14px; }
+  .cmp thead th { font-size: 15px; }
+  .cmp tbody th { width: 26%; }
 }
 
 /* Written plan (the paper quote) */
@@ -266,20 +259,6 @@ img { max-width: 100%; height: auto; }
 .crumbs { font-size: 14px; color: #AEB6C4; margin-bottom: 12px; }
 .crumbs a { color: #fff; }
 
-/* Mobile action bar */
-.mbar { display: none; }
-@media (max-width: 759px) {
-  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
-  .mbar {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff;
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
-    box-shadow: 0 -6px 18px rgba(28, 37, 57, .08);
-  }
-  .mbar .btn { min-height: 48px; padding: 8px; font-size: 15px; }
-  .mbar { transition: transform .2s; }
-  .mbar.is-hidden { transform: translateY(110%); }
-}
 @media (max-width: 599px) {
   .hero { padding: 28px 0 40px; }
   .hero .lead { font-size: 17px; }
@@ -288,9 +267,36 @@ img { max-width: 100%; height: auto; }
 
 /* Thank-you */
 .ty { padding: 56px 0 64px; }
-.ty .steps { margin-top: 28px; }
+.ty .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 
 @media (min-width: 960px) { .steps.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .steps.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .src { font-size: 14px; color: var(--muted); }
 .link-row { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 18px; }
 .link-row a { font-weight: 600; }
+
+/* Clean layout additions */
+.band > .wrap > h2, .band .cols h2 { margin-bottom: 24px; }
+.after { margin: 22px 0 0; color: var(--muted); }
+.after a { font-weight: 600; }
+.tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.tags li { padding: 10px 18px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink); font-weight: 600; }
+.costs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 48px; border-top: 1px solid var(--line); }
+.costs li { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.costs b { color: var(--ink); font-weight: 600; }
+.costs span { color: var(--muted); text-align: right; }
+@media (min-width: 860px) { .costs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.f-alt { color: var(--muted); }
+
+/* Floating WhatsApp button */
+.wa-float {
+  position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40;
+  display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px 0 18px;
+  border-radius: 999px; background: var(--wa); color: #fff; font-weight: 600; text-decoration: none;
+  box-shadow: 0 10px 24px rgba(17, 102, 50, .35);
+}
+.wa-float:hover { background: var(--wa-dark); }
+.wa-float svg { width: 24px; height: 24px; }
+@media (max-width: 599px) {
+  .wa-float { width: 56px; padding: 0; justify-content: center; }
+  .wa-float span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

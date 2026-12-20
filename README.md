@@ -21,7 +21,7 @@ The logo loads from capitalround.ae automatically. If it can't load, the name "C
 
 These claims are on the pages. Confirm or correct each one before ads point here.
 
-1. "1,580+ clients served" and "Advising UAE businesses since 2018" (taken from the capitalround.ae homepage and footer).
+1. "1,580+ clients since 2018" (taken from the capitalround.ae homepage and footer).
 2. Free consultation offered by phone, WhatsApp or in person at the Business Bay office.
 3. Full cost itemised in writing before payment, including year-two (renewal) costs, with authority fees listed apart from the service fee.
 4. Scope: free zone or mainland advice, trade name and approvals, licence, establishment card and visas, bank account file (no promise of approval), corporate tax registration, optional accounting.
@@ -106,10 +106,10 @@ All within limits (25 / 35 / 35 characters). The wording avoids licence, visa an
 ## 6. Landing page experience: what is built in
 
 - Keyword in the title, H1 and copy of each page (company formation, free zone, mainland, costs).
-- Mobile first: about 97% of the clicks so far are on phones. Sticky WhatsApp, call and form bar; it hides while the form is on screen.
-- Light: no images except the logo, one font, about 50 KB of code per page.
-- Transparency: address, phone, hours, privacy policy, a clear "private consultancy, not a government authority" line, and links to official sources (UAE Government portal, Dubai DET, DMCC, Meydan, RAKEZ, SPC).
-- Useful, original content: free zone vs mainland comparison, cost breakdown, process, FAQs.
+- Mobile first: about 97% of the clicks so far are on phones. The form sits in the first screen, and a floating WhatsApp button stays at the bottom right of every page.
+- Light: no images except the logo, one font, about 40 KB of code per page.
+- Transparency: address, phone, hours, privacy policy, a "private consultancy, not a government authority" line under every form and in the footer, and links to official sources (UAE Government portal, Dubai DET).
+- Short, clean pages: free zone vs mainland comparison, the written plan, four-step process, cost breakdown and short FAQs. No long blocks of text.
 
 Google scores landing page experience itself, so no page can guarantee "Above average". It typically moves within a few weeks of real traffic on a relevant, fast, transparent page like this.
 
