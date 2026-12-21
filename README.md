@@ -51,7 +51,9 @@ Do not paste these pages into a slow theme or page builder, and do not add heavy
 
 The form sends every lead to a GHL Inbound Webhook (form-encoded POST), with these fields:
 
-first_name, last_name, full_name, phone (with country code, e.g. +971501234567), email, setup_type (Free zone / Mainland / Not sure yet), visas (0-4+), business_activity, lead_source, lead_page, page_url, submitted_at, utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, gbraid, wbraid, landing_page, referrer
+first_name, last_name, full_name, phone (with country code, e.g. +971501234567), email, setup_type (Free zone / Mainland / Not sure yet), business_activity, lead_source, lead_page, page_url, submitted_at, utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, gbraid, wbraid, landing_page, referrer
+
+GHL's help describes JSON payloads, and the form sends standard form data. Check that the first test request shows these fields in the trigger; if it doesn't, switch the format before ads go live.
 
 Steps:
 1. In the Capital Round sub-account: Automation > Workflows > Create workflow > Start from scratch. Name it "Google Ads LP leads".
@@ -60,7 +62,7 @@ Steps:
 4. Submit one test lead from the live page (use your own number).
 5. Back in the trigger, click "Fetch sample requests", pick the test request and save the trigger.
 6. Add action Create/Update Contact. Map: First Name = first_name, Last Name = last_name, Phone = phone, Email = email.
-7. Create custom contact fields and map them: Setup type, Visas, Business activity, Lead page, UTM source, UTM campaign, UTM term, GCLID.
+7. Create custom contact fields and map them: Setup type, Business activity, Lead page, UTM source, UTM campaign, UTM term, GCLID.
 8. Add actions: Add tag "google-ads-lp", Create opportunity in the sales pipeline, Internal notification (WhatsApp/SMS/email to whoever answers leads). Optional: an instant WhatsApp reply to the lead.
 9. Publish the workflow and send a second test lead to check the mapping.
 
@@ -70,7 +72,7 @@ Fallback if premium triggers can't be enabled: GHL's External Tracking script (S
 
 ## 4. Conversion tracking (Google Ads)
 
-The pages push these events: lead_form_start, lead_form_step2, lead_form_submit, lead_conversion (thank-you page, once per lead), whatsapp_click, phone_click.
+The pages push these events: lead_form_start, lead_form_step, lead_form_submit, lead_conversion (thank-you page, once per lead), whatsapp_click, phone_click.
 
 Option A, direct tag (simplest):
 1. Google Ads > Goals > Conversions. Open "Submit lead form" > Tag setup > Use Google tag manually. Copy the AW-ID (e.g. AW-123456789) and the conversion label.
@@ -106,13 +108,14 @@ All within limits (25 / 35 / 35 characters). The wording avoids licence, visa an
 ## 6. Landing page experience: what is built in
 
 - Keyword in the title, H1 and copy of each page (company formation, free zone, mainland, costs).
-- Mobile first: about 97% of the clicks so far are on phones. Floating widgets on every page: Call at the bottom left, WhatsApp chat at the bottom right (round icons on phones, labelled on desktop). Hamburger menu on phones and tablets.
-- Form: one question per slide. Where to set up, then visas (each tap moves to the next slide), then name and WhatsApp.
+- Mobile first: about 97% of the clicks so far are on phones. Floating widgets on every page: Call at the bottom left, WhatsApp chat at the bottom right (round icons on phones, with labels on desktop). Hamburger menu on phones and tablets.
+- Form: two slides, with the question as the heading. Where to set up (a tap moves on), then name and WhatsApp.
+- The WhatsApp icon is the official glyph from the Simple Icons library (version 16.41.0), loaded from cdn.jsdelivr.net. If it can't load, a plain chat icon shows instead.
 - Light: no images except the logo, one font, about 40 KB of code per page.
 - Transparency: address, phone, hours, privacy policy, a "private consultancy, not a government authority" line under every form and in the footer, and links to official sources (UAE Government portal, Dubai DET).
 - Short, clean pages: free zone vs mainland comparison, the written plan, four-step process, cost breakdown and short FAQs. No long blocks of text.
 
-Google scores landing page experience itself, so no page can guarantee "Above average". It typically moves within a few weeks of real traffic on a relevant, fast, transparent page like this.
+Google scores landing page experience itself, so no page can guarantee "Above average". Each Quality Score component is rated against other advertisers whose ads showed for the exact same search over the last 90 days, so the status updates as new traffic comes in. "Average" already means no major problems.
 
 ## 7. Editing
 

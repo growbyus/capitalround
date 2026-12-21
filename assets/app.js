@@ -170,7 +170,7 @@
     setError(name, '');
     return true;
   }
-  var MSG = { setup_type: 'Choose where you want to set up.', visas: 'Choose how many residence visas you need.' };
+  var MSG = { setup_type: 'Choose where you want to set up.' };
 
   function phoneFull() {
     var code = val('phone_code');
@@ -218,7 +218,6 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!checkChoice('setup_type', MSG.setup_type)) { showStep(1); return; }
-    if (!checkChoice('visas', MSG.visas)) { showStep(2); return; }
     if (!checkDetails()) return;
 
     var full = val('full_name').replace(/\s+/g, ' ');
@@ -232,7 +231,6 @@
       phone: phoneFull(),
       email: val('email'),
       setup_type: val('setup_type'),
-      visas: val('visas'),
       business_activity: val('business_activity'),
       lead_source: 'Google Ads landing page',
       lead_page: form.dataset.page || document.title,

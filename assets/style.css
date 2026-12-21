@@ -291,7 +291,8 @@ img { max-width: 100%; height: auto; }
 .step { outline: none; }
 .step.is-entering { animation: step-in .25s ease-out; }
 @keyframes step-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
-.formcard .q { display: block; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.25; margin: 0 0 14px; padding: 0; }
+.formcard .q { display: block; font-size: 24px; font-weight: 700; color: var(--ink); line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 16px; padding: 0; }
+@media (max-width: 599px) { .formcard .q { font-size: 22px; } }
 .chips.stack { flex-direction: column; }
 .chips.stack label { width: 100%; }
 .chips.stack span { width: 100%; min-height: 54px; padding: 12px 18px; font-size: 17px; }
@@ -303,22 +304,36 @@ img { max-width: 100%; height: auto; }
 /* Floating widgets: call on the left, WhatsApp on the right */
 .fab {
   position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 50;
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  height: 58px; min-width: 58px; padding: 0 22px 0 18px; border-radius: 999px;
-  color: #fff; font-weight: 600; text-decoration: none;
-  box-shadow: 0 10px 24px rgba(20, 27, 43, .28);
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
 }
-.fab svg { width: 26px; height: 26px; flex: none; }
-.fab-wa { right: 18px; background: var(--wa); }
-.fab-wa:hover { background: var(--wa-dark); }
-.fab-call { left: 18px; background: var(--red); box-shadow: 0 10px 24px rgba(181, 7, 7, .35); }
-.fab-call:hover { background: var(--red-dark); }
+.fab-wa { right: 18px; }
+.fab-call { left: 18px; }
+.fab-icon {
+  width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  color: #fff; box-shadow: 0 8px 22px rgba(20, 27, 43, .28); transition: transform .15s;
+}
+.fab:hover .fab-icon { transform: scale(1.06); }
+.fab-wa .fab-icon { background: #25D366; }
+.fab-call .fab-icon { background: var(--red); }
+.fab-icon > svg { width: 28px; height: 28px; }
+.fab-label {
+  background: #fff; color: var(--ink); font-weight: 600; font-size: 15px; white-space: nowrap;
+  padding: 9px 15px; border-radius: 999px; box-shadow: 0 6px 18px rgba(20, 27, 43, .18);
+}
 @media (max-width: 759px) {
   body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
-  .fab { width: 58px; padding: 0; }
-  .fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .fab-icon { width: 58px; height: 58px; }
+  .fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .top-cta { display: none; }
 }
+
+/* WhatsApp icon (official glyph from the Simple Icons library), white on green; plain chat icon if it can't load */
+.wa-ico { display: inline-grid; place-items: center; }
+.wa-ico .wa-glyph { width: 30px; height: 30px; filter: brightness(0) invert(1); }
+.wa-ico .wa-fallback { display: none; width: 28px; height: 28px; }
+.wa-ico.no-glyph .wa-glyph { display: none; }
+.wa-ico.no-glyph .wa-fallback { display: block; }
+.btn .wa-ico .wa-glyph, .btn .wa-ico .wa-fallback { width: 22px; height: 22px; }
 
 /* Hamburger menu (below 1040px, where the page links are hidden) */
 .menu-btn {
