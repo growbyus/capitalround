@@ -35,9 +35,9 @@
 <section class="hero on-dark ty">
   <div class="wrap">
     <h1 id="ty-title">Thank you. We have your details.</h1>
-    <p class="lead">A setup advisor will message you on WhatsApp, Monday to Saturday, 9 am to 6 pm UAE time.</p>
+    <p class="lead" id="ty-lead">A setup advisor will message you on WhatsApp, Monday to Saturday, 9 am to 6 pm UAE time.</p>
     <div class="row">
-      <a class="btn btn-wa" href="https://wa.me/971566650999?text=Hi%20Capital%20Round%2C%20I%20just%20sent%20my%20details%20on%20your%20website%20about%20a%20company%20setup." data-loc="thank you"><span class="wa-ico"><img class="wa-glyph" src="https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/whatsapp.svg" alt="" width="22" height="22" decoding="async" onerror="this.parentNode.classList.add('no-glyph')"><svg class="wa-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M9 10.5c.4 1.6 1.9 3.1 3.5 3.5l1-1 2 .8v1.6c-3.5.3-7.3-3.5-7-7h1.6l.8 2z" fill="currentColor" stroke="none"/></svg></span>Message us now</a>
+      <a class="btn btn-wa" id="ty-wa" href="https://wa.me/971566650999?text=Hi%20Capital%20Round%2C%20I%20just%20sent%20my%20details%20on%20your%20website%20about%20a%20company%20setup." data-loc="thank you"><span class="wa-ico"><img class="wa-glyph" src="https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/whatsapp.svg" alt="" width="22" height="22" decoding="async" onerror="this.parentNode.classList.add('no-glyph')"><svg class="wa-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M9 10.5c.4 1.6 1.9 3.1 3.5 3.5l1-1 2 .8v1.6c-3.5.3-7.3-3.5-7-7h1.6l.8 2z" fill="currentColor" stroke="none"/></svg></span><span id="ty-wa-label">Message us on WhatsApp</span></a>
       <a class="btn btn-line" href="tel:+971566650999" data-loc="thank you"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>056 665 0999</a>
     </div>
   </div>
@@ -79,17 +79,34 @@
 <script src="assets/app.js"></script>
 <script>
 {
+  const CR = window.CR_CONFIG || {};
+  const flag = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  const setFlag = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
   let lead = null;
   try { lead = JSON.parse(sessionStorage.getItem('cr_lead') || 'null'); } catch (e) {}
   if (lead && lead.first) {
     document.getElementById('ty-title').textContent = 'Thank you, ' + lead.first + '. We have your details.';
   }
-  // Count the lead conversion once per form submission, not on every reload.
-  let counted = false;
-  try { counted = sessionStorage.getItem('cr_counted') === '1'; } catch (e) {}
-  if (lead && !counted && window.crTrack) {
-    window.crTrack('lead_conversion', 'lead', { setup_type: lead.setup || '' });
-    try { sessionStorage.setItem('cr_counted', '1'); sessionStorage.removeItem('cr_lead'); } catch (e) {}
+  if (lead && lead.id && window.crWaLink) {
+    const wa = window.crWaLink(lead);
+    document.getElementById('ty-wa').href = wa;
+    document.getElementById('ty-wa-label').textContent = 'Send my details on WhatsApp';
+    // Open WhatsApp once per lead, never again on reload or when coming back.
+    const redirect = CR.redirectToWhatsApp !== false && flag('cr_wa_opened') !== lead.id;
+    if (redirect) document.getElementById('ty-lead').textContent = 'Opening WhatsApp with your details typed in. Just tap Send.';
+    const start = Date.now();
+    const go = () => {
+      if (!redirect) return;
+      setFlag('cr_wa_opened', lead.id);
+      setTimeout(() => { window.location.href = wa; }, Math.max(0, 1500 - (Date.now() - start)));
+    };
+    // Count the lead conversion once per lead, then open WhatsApp after the tags have fired.
+    if (flag('cr_counted') !== lead.id && window.crTrack) {
+      setFlag('cr_counted', lead.id);
+      window.crTrack('lead_conversion', 'lead', { setup_type: lead.setup || '' }, go);
+    } else {
+      go();
+    }
   }
 }
 </script>

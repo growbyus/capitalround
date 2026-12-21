@@ -30,16 +30,36 @@
     window.gtag('config', CR.googleAdsId);
   }
 
-  function track(eventName, labelKey, extra) {
+  // Sends an event to GTM (dataLayer) and, if set up, straight to Google Ads.
+  // callback runs once the tags have fired (or after 3 seconds at most), e.g. before leaving the page.
+  function track(eventName, labelKey, extra, callback) {
+    var called = false;
+    function cb() { if (!called) { called = true; if (callback) callback(); } }
+    var waiting = 0;
     var data = { event: eventName };
     if (extra) for (var k in extra) data[k] = extra[k];
+    if (callback && CR.gtmId) { data.eventCallback = cb; data.eventTimeout = 2000; waiting++; }
     window.dataLayer.push(data);
     var label = labelKey && CR.conversionLabels[labelKey];
     if (CR.googleAdsId && label) {
-      window.gtag('event', 'conversion', { send_to: CR.googleAdsId + '/' + label });
+      var conv = { send_to: CR.googleAdsId + '/' + label };
+      if (callback) { conv.event_callback = cb; waiting++; }
+      window.gtag('event', 'conversion', conv);
     }
+    if (callback) setTimeout(cb, waiting ? 3000 : 0);
   }
   window.crTrack = track;
+
+  /* ---------- WhatsApp link with the lead's details typed in ---------- */
+  function waLink(lead) {
+    var lines = ['Hi Capital Round, I just requested a setup plan on your website.'];
+    if (lead.full) lines.push('Name: ' + lead.full);
+    if (lead.setup) lines.push('Setup: ' + lead.setup);
+    if (lead.activity) lines.push('Business activity: ' + lead.activity);
+    if (lead.email) lines.push('Email: ' + lead.email);
+    return 'https://wa.me/' + (CR.whatsappNumber || '') + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+  window.crWaLink = waLink;
 
   /* ---------- Attribution (UTMs, gclid) ---------- */
   var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid'];
@@ -223,7 +243,6 @@
     var full = val('full_name').replace(/\s+/g, ' ');
     var parts = full.split(' ');
     var first = parts.shift();
-    var data = new URLSearchParams();
     var fields = {
       first_name: first,
       last_name: parts.join(' '),
@@ -239,16 +258,29 @@
     };
     var a = getJSON(local, 'cr_attr') || {};
     KEYS.concat(['landing_page', 'referrer']).forEach(function (k) { fields[k] = a[k] || ''; });
-    Object.keys(fields).forEach(function (k) { data.append(k, fields[k]); });
+    var lead = { id: String(Date.now()), first: first, full: full, setup: fields.setup_type, activity: fields.business_activity, email: fields.email };
 
     function done() {
-      setJSON(session, 'cr_lead', { first: first, setup: fields.setup_type });
+      setJSON(session, 'cr_lead', lead);
       track('lead_form_submit', null, { lead_page: fields.lead_page, setup_type: fields.setup_type });
       window.location.href = 'thank-you.html';
     }
+    function failed() {
+      notice.textContent = 'Your details were not sent. Check your connection and try again, or ';
+      var link = document.createElement('a');
+      link.href = waLink(lead);
+      link.textContent = 'send them to us on WhatsApp';
+      link.setAttribute('data-loc', 'form error');
+      notice.appendChild(link);
+      notice.appendChild(document.createTextNode('.'));
+      notice.className = 'f-notice is-error';
+      notice.hidden = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = submitLabel;
+    }
 
-    // Spam trap: a filled hidden field means a bot. Pretend it worked.
-    if (val('company_website')) { done(); return; }
+    // Spam trap: a filled hidden field means a bot. Show the thank-you page without saving or counting anything.
+    if (val('company_website')) { window.location.href = 'thank-you.html'; return; }
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending…';
@@ -262,14 +294,13 @@
       return;
     }
 
-    fetch(CR.ghlWebhookUrl, { method: 'POST', mode: 'no-cors', keepalive: true, body: data })
-      .then(done)
-      .catch(function () {
-        notice.textContent = 'Your details were not sent. Check your connection and try again, or message us on WhatsApp.';
-        notice.className = 'f-notice is-error';
-        notice.hidden = false;
-        submitBtn.disabled = false;
-        submitBtn.textContent = submitLabel;
-      });
+    // GoHighLevel Inbound Webhook: JSON over CORS, so we know the lead was received before moving on.
+    fetch(CR.ghlWebhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fields)
+    })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); done(); })
+      .catch(failed);
   });
 })();

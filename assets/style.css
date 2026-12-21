@@ -78,7 +78,7 @@ img { max-width: 100%; height: auto; }
 .hero { background: var(--navy); color: #D9DEE7; padding: 40px 0 48px; }
 .hero h1 { color: #fff; }
 .hero .lead { font-size: 18px; color: #D9DEE7; }
-.hero-grid { display: grid; gap: 28px; grid-template-areas: "text" "form" "proof"; }
+.hero-grid { display: grid; gap: 24px; grid-template-areas: "text" "proof" "form"; }
 .hero-text { grid-area: text; }
 .hero-form { grid-area: form; }
 .proof { grid-area: proof; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -358,3 +358,15 @@ img { max-width: 100%; height: auto; }
 .menu .m-link[aria-current=page] { color: var(--red); }
 .menu .btn { width: 100%; margin-top: 18px; }
 @media (min-width: 1040px) { .menu-btn, .menu { display: none !important; } }
+
+/* Proof strip in the hero: small independent boxes */
+.stats { grid-area: proof; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-self: start; }
+.stats li { border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 12px 10px 13px; }
+.stats b { display: block; color: #fff; font-size: 21px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+.stats span { display: block; color: #C3CAD6; font-size: 12.5px; line-height: 1.35; margin-top: 5px; }
+@media (min-width: 600px) {
+  .stats { gap: 14px; }
+  .stats li { padding: 16px 18px 18px; }
+  .stats b { font-size: 30px; }
+  .stats span { font-size: 14px; }
+}

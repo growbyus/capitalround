@@ -11,17 +11,29 @@ Plain static pages: no WordPress, no page builder. Upload the whole folder as it
 | mainland.html | Sitelink + final URL for mainland keywords |
 | costs.html | Sitelink: setup costs |
 | consultation.html | Sitelink: free consultation |
-| thank-you.html | Shown after the form is sent; counts the lead conversion (noindex) |
+| thank-you.html | Shown after the form is sent; counts the lead conversion, then opens WhatsApp (noindex) |
 | privacy.html | Privacy policy, linked from every form |
-| assets/config.js | The only file you need to edit: GHL webhook, Google Ads IDs, optional prices and reviews |
+| assets/config.js | Settings: GHL webhook, GTM container, WhatsApp hand-off, optional prices and reviews |
+
+Already set in config.js: the GHL Inbound Webhook URL and GTM container GTM-5VZDMFGT.
 
 The logo loads from capitalround.ae automatically. If it can't load, the name "Capital Round" still shows.
+
+## For the hosting team
+
+- Upload the whole folder as it is. Keep the assets folder next to the pages.
+- Plain static hosting with HTTPS, on a subdomain such as setup.capitalround.ae (or a folder such as capitalround.ae/setup/).
+- index.html is the default page.
+- Do not change, minify or rebuild anything, and do not add plugins, chat widgets or extra scripts.
+- No server or database is needed. The form sends leads straight to GoHighLevel from the visitor's browser.
+- If the pages go inside the capitalround.ae site template instead of being served as files, that template already loads GTM: then set gtmId to "" in assets/config.js, or GTM loads twice.
+- Send back the live URL.
 
 ## 1. Before launch: client to confirm
 
 These claims are on the pages. Confirm or correct each one before ads point here.
 
-1. "1,580+ clients since 2018" (taken from the capitalround.ae homepage and footer).
+1. "1,580+ clients since 2018" (taken from the capitalround.ae homepage and footer). It is shown in the stat boxes at the top of every page.
 2. Free consultation offered by phone, WhatsApp or in person at the Business Bay office.
 3. Full cost itemised in writing before payment, including year-two (renewal) costs, with authority fees listed apart from the service fee.
 4. Scope: free zone or mainland advice, trade name and approvals, licence, establishment card and visas, bank account file (no promise of approval), corporate tax registration, optional accounting.
@@ -45,47 +57,53 @@ Or have the developer of capitalround.ae put the folder in the site's public fil
 
 Either way the ads' final URL stays on capitalround.ae, which Google requires to match the display URL.
 
-Do not paste these pages into a slow theme or page builder, and do not add heavy chat widgets or extra pixels. Speed is part of the landing page experience score. After launch, test the main page in PageSpeed Insights and aim for 90+ on mobile.
+Speed is part of the landing page experience score. After launch, test the main page in PageSpeed Insights and aim for 90+ on mobile.
 
-## 3. Connect the form to GoHighLevel
+## 3. GoHighLevel
 
-The form sends every lead to a GHL Inbound Webhook (form-encoded POST), with these fields:
+The form posts every lead as JSON (application/json) to the Inbound Webhook in config.js. A browser test on 21 Dec 2026 returned "Success: test request received", and that test now sits in the trigger's samples as "TEST JSON format check (delete me)".
+
+Fields sent:
 
 first_name, last_name, full_name, phone (with country code, e.g. +971501234567), email, setup_type (Free zone / Mainland / Not sure yet), business_activity, lead_source, lead_page, page_url, submitted_at, utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, gbraid, wbraid, landing_page, referrer
 
-GHL's help describes JSON payloads, and the form sends standard form data. Check that the first test request shows these fields in the trigger; if it doesn't, switch the format before ads go live.
+The form only moves to the thank-you page after GHL confirms it received the lead. If the request fails, the visitor sees an error with a link to send the same details on WhatsApp instead.
 
-Steps:
-1. In the Capital Round sub-account: Automation > Workflows > Create workflow > Start from scratch. Name it "Google Ads LP leads".
-2. Add trigger: Inbound Webhook. It is a premium trigger. If it is locked, enable it in Agency Settings > Company > Workflow premium features.
-3. Copy the webhook URL and paste it into assets/config.js as ghlWebhookUrl. Upload config.js again.
-4. Submit one test lead from the live page (use your own number).
-5. Back in the trigger, click "Fetch sample requests", pick the test request and save the trigger.
-6. Add action Create/Update Contact. Map: First Name = first_name, Last Name = last_name, Phone = phone, Email = email.
-7. Create custom contact fields and map them: Setup type, Business activity, Lead page, UTM source, UTM campaign, UTM term, GCLID.
-8. Add actions: Add tag "google-ads-lp", Create opportunity in the sales pipeline, Internal notification (WhatsApp/SMS/email to whoever answers leads). Optional: an instant WhatsApp reply to the lead.
-9. Publish the workflow and send a second test lead to check the mapping.
+Workflow "Google Ads LP leads":
+1. In the Inbound Webhook trigger, use Fetch Sample Requests, select the test request and save the trigger.
+2. Create custom contact fields (Settings > Custom Fields): Setup type, Business activity, Lead page, UTM source, UTM campaign, UTM term, GCLID.
+3. Add action Create Contact. Map: First Name = first_name, Last Name = last_name, Phone = phone, Email = email, Source = lead_source, plus the custom fields.
+4. Add actions: Add tag "google-ads-lp", Create Opportunity (pipeline "Company formation", stage "New lead"), Internal Notification to whoever answers leads.
+5. Publish. Once the pages are live, submit a real test lead from the live URL and check the contact, tag, opportunity and notification. Delete the test contacts.
 
-Until the webhook URL is set, the form runs in preview mode: it shows "nothing was sent" and goes to the thank-you page. Do not run ads before step 3 is done.
+The webhook URL is visible in the page source, as with any form that posts straight to a CRM, so anyone could send it junk. The form has a hidden spam trap. If junk shows up, add an If/Else at the top of the workflow that stops when phone is empty.
 
-Fallback if premium triggers can't be enabled: GHL's External Tracking script (Settings > External Tracking > Copy script), pasted just before </body> on each page with a form. Test it with one lead first, because it maps fields by name.
+## 4. WhatsApp hand-off
 
-## 4. Conversion tracking (Google Ads)
+After GHL confirms the lead, the thank-you page counts the conversion and then opens WhatsApp with the lead's details typed in (name, setup type, business activity, email). The visitor still has to tap Send; the lead is already saved in GHL either way. Some phones show an "Open in WhatsApp" or "Continue to chat" step first.
 
-The pages push these events: lead_form_start, lead_form_step, lead_form_submit, lead_conversion (thank-you page, once per lead), whatsapp_click, phone_click.
+It opens once per lead: reloading the thank-you page or coming back to it does not open WhatsApp again or count the lead twice. To turn it off, set redirectToWhatsApp to false in config.js.
 
-Option A, direct tag (simplest):
-1. Google Ads > Goals > Conversions. Open "Submit lead form" > Tag setup > Use Google tag manually. Copy the AW-ID (e.g. AW-123456789) and the conversion label.
-2. Do the same for the existing "Whatsapp" action.
-3. Create a new website action "Phone number clicks" (category: contact) and copy its label.
-4. Put the AW-ID and the three labels into assets/config.js.
-5. Check with Google Tag Assistant that the lead conversion fires on thank-you.html.
+## 5. Conversion tracking (Google Ads, through GTM)
 
-Option B, Google Tag Manager: put the container ID in gtmId and build the tags on the dataLayer events above.
+The pages load GTM container GTM-5VZDMFGT with the standard loader and push these dataLayer events:
+- lead_conversion: on the thank-you page, once per lead. The page waits for GTM's tags to finish (up to 3 seconds) before opening WhatsApp.
+- whatsapp_click and phone_click, with link_location (floating widget, header, footer, thank you).
+- lead_form_start, lead_form_step, lead_form_submit: for funnel reports.
 
-Make "Submit lead form" the primary conversion. Keep WhatsApp and phone clicks too, but they are softer signals.
+In GTM:
+1. Custom Event trigger lead_conversion > Google Ads conversion tag for "Submit lead form" (make it the primary conversion).
+2. Custom Event trigger whatsapp_click > the "Whatsapp" conversion. If the container already has a WhatsApp click trigger (for example Click URL contains wa.me), keep only one of the two.
+3. Custom Event trigger phone_click > a "Phone number clicks" conversion.
+4. A Conversion Linker tag on All Pages.
+5. The main site shows its own WhatsApp button and chat pop-up. If GTM loads those, block them on these pages with an exception trigger (Page Hostname equals setup.capitalround.ae, or Page Path starts with /setup/).
+6. Check triggers limited to a hostname or path, test in GTM Preview on the live URL, then publish the container.
 
-## 5. Google Ads changes
+On a subdomain, no cross-domain setup is needed: Google's tags set their cookies on capitalround.ae by default.
+
+Leave googleAdsId empty in config.js while GTM handles conversions, or every conversion counts twice.
+
+## 6. Google Ads changes
 
 Final URLs:
 - Generic "company formation" keywords: index.html
@@ -105,18 +123,19 @@ Sitelinks (campaign level). Remove the disapproved RAK Freezone, DUQE Freezone, 
 
 All within limits (25 / 35 / 35 characters). The wording avoids licence, visa and registration terms that got the old assets disapproved. Company formation itself falls under Google's Government documents and services policy, so some limiting can stay until certification (item 11 in section 1).
 
-## 6. Landing page experience: what is built in
+## 7. Landing page experience: what is built in
 
 - Keyword in the title, H1 and copy of each page (company formation, free zone, mainland, costs).
 - Mobile first: about 97% of the clicks so far are on phones. Floating widgets on every page: Call at the bottom left, WhatsApp chat at the bottom right (round icons on phones, with labels on desktop). Hamburger menu on phones and tablets.
 - Form: two slides, with the question as the heading. Where to set up (a tap moves on), then name and WhatsApp.
+- Proof up front: stat boxes under the headline (1,580+ clients since 2018, plus two points per page).
 - The WhatsApp icon is the official glyph from the Simple Icons library (version 16.41.0), loaded from cdn.jsdelivr.net. If it can't load, a plain chat icon shows instead.
-- Light: no images except the logo, one font, about 40 KB of code per page.
+- Light: no images except the logo, one font, about 50 KB of code per page.
 - Transparency: address, phone, hours, privacy policy, a "private consultancy, not a government authority" line under every form and in the footer, and links to official sources (UAE Government portal, Dubai DET).
-- Short, clean pages: free zone vs mainland comparison, the written plan, four-step process, cost breakdown and short FAQs. No long blocks of text.
+- Short, clean pages: free zone vs mainland comparison, the written plan, four-step process, cost breakdown and short FAQs.
 
 Google scores landing page experience itself, so no page can guarantee "Above average". Each Quality Score component is rated against other advertisers whose ads showed for the exact same search over the last 90 days, so the status updates as new traffic comes in. "Average" already means no major problems.
 
-## 7. Editing
+## 8. Editing
 
 Edit text directly in the .html files. config.js holds the settings. Keep the folder structure as it is.

@@ -3,24 +3,25 @@
   Edit this file only. Every page reads it.
 */
 window.CR_CONFIG = {
-  // GoHighLevel: Automation > Workflows > new workflow > trigger "Inbound Webhook" > copy the URL here.
-  // Leave empty and the form runs in preview mode (nothing is sent).
-  ghlWebhookUrl: "",
+  // GoHighLevel Inbound Webhook (workflow "Google Ads LP leads"). The form posts JSON here.
+  ghlWebhookUrl: "https://services.leadconnectorhq.com/hooks/lDROmLCyOJwOspmx8vMH/webhook-trigger/e0a63162-12d3-4297-954c-d4b088850dee",
+
+  // After a lead is saved, the thank-you page opens WhatsApp with their details typed in. Set to false to turn off.
+  redirectToWhatsApp: true,
 
   // WhatsApp number in international format, digits only
   whatsappNumber: "971566650999",
 
-  // Google Ads tag, e.g. "AW-123456789". Leave empty if Google Tag Manager handles tags.
-  googleAdsId: "",
-  // Conversion labels from Google Ads (Goals > Conversions > action > Tag setup), e.g. "AbCdEfGh123"
-  conversionLabels: {
-    lead: "",      // fires once on thank-you.html after a form submission
-    whatsapp: "",  // fires on WhatsApp button clicks
-    call: ""       // fires on phone number clicks
-  },
+  // Google Tag Manager container (same container as capitalround.ae)
+  gtmId: "GTM-5VZDMFGT",
 
-  // Google Tag Manager container, e.g. "GTM-ABC1234". Optional.
-  gtmId: "",
+  // Direct Google Ads tag. Leave empty while GTM handles conversions, or every conversion counts twice.
+  googleAdsId: "",
+  conversionLabels: {
+    lead: "",
+    whatsapp: "",
+    call: ""
+  },
 
   // Optional "from" prices. Empty = the price line stays hidden.
   prices: {
